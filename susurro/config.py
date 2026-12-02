@@ -5,10 +5,13 @@ from __future__ import annotations
 import json
 import subprocess
 import threading
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 CONFIG_PATH = Path.home() / ".config" / "susurro" / "settings.json"
+# Format of settings.json. v2 stores only what differs from the defaults, so a changed
+# default reaches existing installs; files without a version are rewritten that way on load.
+VERSION = 2
 
 LANGUAGES = ("es", "en", "pt")
 LANGUAGE_NAMES = {"es": "Español", "en": "English", "pt": "Português"}
@@ -203,12 +206,37 @@ def load() -> Settings:
         legacy = data.get("voice")
         if legacy and "voices" not in data and legacy in VOICES.get(s.engine, {}).get("es", {}):
             s.voices[s.engine]["es"] = legacy
-    except (FileNotFoundError, json.JSONDecodeError, TypeError):
-        s = Settings()
-    return s.normalize()
+    except (FileNotFoundError, json.JSONDecodeError, TypeError, AttributeError):
+        return Settings().normalize()
+    s.normalize()
+    if data.get("version") != VERSION:
+        save(s)
+    return s
+
+
+def to_dict(s: Settings) -> dict:
+    """What save() writes: the version and only the values that differ from the defaults."""
+    base = Settings()
+    out: dict = {"version": VERSION}
+    for f in fields(Settings):
+        v = getattr(s, f.name)
+        if f.name == "voices":
+            v = {eng: {lang: voice for lang, voice in per_lang.items()
+                       if voice != DEFAULT_VOICES.get(eng, {}).get(lang)}
+                 for eng, per_lang in v.items()}
+            v = {eng: per_lang for eng, per_lang in v.items() if per_lang}
+            if v:
+                out[f.name] = v
+        elif f.name == "partners":
+            v = {eng: per_lang for eng, per_lang in v.items() if per_lang}
+            if v:
+                out[f.name] = v
+        elif v != getattr(base, f.name):
+            out[f.name] = v
+    return out
 
 
 def save(s: Settings) -> None:
     with _lock:
         CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        CONFIG_PATH.write_text(json.dumps(asdict(s), indent=2, ensure_ascii=False))
+        CONFIG_PATH.write_text(json.dumps(to_dict(s), indent=2, ensure_ascii=False))

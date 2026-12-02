@@ -26,9 +26,10 @@ uv run susurro stop | status
   `launchctl kickstart -k gui/$(id -u)/com.susurro.app`
 - **Log:** `~/Library/Logs/susurro.log` (stdout and stderr of the agent). Diagnostics are printed
   as `susurro: ...` lines on stderr.
-- **Settings:** `~/.config/susurro/settings.json`. Saved settings override code defaults, so
-  changing a default in `config.py` does not affect an existing install until that key is
-  changed or removed.
+- **Settings:** `~/.config/susurro/settings.json` holds only the values that differ from the
+  defaults in `config.py` (`config.to_dict`), so changing a default reaches existing installs,
+  except where the user picked a different value. Files from before `config.VERSION` are
+  rewritten that way on load.
 - **No test suite yet.** Verify by importing the modules (`.venv/bin/python -c "import
   susurro.app"`), calling the pure functions (`i18n.detect`, `hotkey.validate`), and reading the
   log after a real run.
