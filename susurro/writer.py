@@ -162,7 +162,7 @@ def _lines_to_utterances(chunks: Iterator[str], mode: str) -> Iterator[Utterance
         if not line:
             return None
         if mode == "podcast":
-            m = re.match(r"^\**\s*([AB])\s*\**\s*[:：]\s*(.+)$", line)
+            m = re.match(r"^\**\s*([AB])\s*\**\s*[:：]\s*\**\s*(.+)$", line)
             if m:
                 return Utterance(m.group(1), m.group(2).strip())
         return Utterance("A", line)  # unprefixed line: A says it
