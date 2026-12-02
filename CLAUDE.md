@@ -31,9 +31,12 @@ uv run susurro stop | status
   except where the user picked a different value. Files from before `config.VERSION` are
   rewritten that way on load.
 - **Tests:** `uv run pytest` covers the pure logic (language detection, shortcuts, settings,
-  script parsing, rewrite decisions); `tests/conftest.py` points `config.CONFIG_PATH` at a temp
-  file, so tests never touch the real settings. The hotkey, selection grabbing, sound and panels
-  still need a real run: check them by hand and read the log.
+  script parsing, rewrite decisions), the player end to end with a fake script, synthesis and
+  `_play` (`tests/test_player_jobs.py`), and the writer against a fake `claude -p` and a fake
+  SDK client (`tests/test_writer_backends.py`). `tests/conftest.py` points
+  `config.CONFIG_PATH` at a temp file, so tests never touch the real settings. The hotkey,
+  selection grabbing, real sound and panels still need a real run: check them by hand and
+  read the log.
 - **Running a branch or worktree for real.** Started from a terminal, the app is not trusted
   for Accessibility (the terminal is the responsible process), so the hotkey can't work. Stop
   the installed agent and run the checkout as its own launchd job:
