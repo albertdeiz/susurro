@@ -9,8 +9,9 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 CONFIG_PATH = Path.home() / ".config" / "susurro" / "settings.json"
-# Format of settings.json. v2 stores only what differs from the defaults, so a changed
-# default reaches existing installs; files without a version are rewritten that way on load.
+# Format of settings.json (not the app version). 1: every setting, with no "version" key.
+# 2: only what differs from the defaults, so a changed default reaches existing installs.
+# Files of an older format are rewritten in the current one on load.
 VERSION = 2
 
 LANGUAGES = ("es", "en", "pt")
@@ -197,12 +198,12 @@ def load() -> Settings:
         data = json.loads(CONFIG_PATH.read_text())
         known = {k: v for k, v in data.items() if k in Settings.__dataclass_fields__}
         s = Settings(**known)
-        # v0.2 stored a target length in minutes.
+        # App v0.2 stored a target length in minutes.
         if "detail" not in data and isinstance(data.get("minutes"), int):
             m = data["minutes"]
             s.detail = ("concise" if m <= 1 else "summary" if m <= 3
                         else "extended" if m <= 5 else "deep")
-        # v0.1 stored a single "voice", always from the Spanish catalog.
+        # App v0.1 stored a single "voice", always from the Spanish catalog.
         legacy = data.get("voice")
         if legacy and "voices" not in data and legacy in VOICES.get(s.engine, {}).get("es", {}):
             s.voices[s.engine]["es"] = legacy
