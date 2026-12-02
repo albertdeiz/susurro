@@ -30,9 +30,10 @@ uv run susurro stop | status
   defaults in `config.py` (`config.to_dict`), so changing a default reaches existing installs,
   except where the user picked a different value. Files from before `config.VERSION` are
   rewritten that way on load.
-- **No test suite yet.** Verify by importing the modules (`.venv/bin/python -c "import
-  susurro.app"`), calling the pure functions (`i18n.detect`, `hotkey.validate`), and reading the
-  log after a real run.
+- **Tests:** `uv run pytest` covers the pure logic (language detection, shortcuts, settings,
+  script parsing, rewrite decisions); `tests/conftest.py` points `config.CONFIG_PATH` at a temp
+  file, so tests never touch the real settings. The hotkey, selection grabbing, sound and panels
+  still need a real run: check them by hand and read the log.
 - **Running a branch or worktree for real.** Started from a terminal, the app is not trusted
   for Accessibility (the terminal is the responsible process), so the hotkey can't work. Stop
   the installed agent and run the checkout as its own launchd job:
